@@ -147,6 +147,18 @@ public class UserRepository {
         }
     }
 
+    public void update(UserEntity userEntity) {
+        EntityTransaction transaction = entityManager.getTransaction();
+        try {
+            transaction.begin();
+            entityManager.merge(userEntity);
+            transaction.commit();
+        } catch (Exception e) {
+            transaction.rollback();
+            e.printStackTrace();
+        }
+    }
+
     public void updateUserBalance(UUID userId, BigInteger balance) {
         EntityTransaction transaction = entityManager.getTransaction();
 
@@ -161,7 +173,7 @@ public class UserRepository {
             transaction.rollback();
             e.printStackTrace();
         } finally {
-            if(transaction.isActive()){
+            if (transaction.isActive()) {
                 entityManager.flush();
             }
         }
