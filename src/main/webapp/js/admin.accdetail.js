@@ -17,7 +17,6 @@ $(document).ready(() => {
     $("#edit-save").off().click((e) => {
         e.preventDefault()
         const hrefUrl = e?.currentTarget?.href;
-        const postData = $("#user-info").serialize()
 
         $("#modal-title").html("Cập nhật thông tin!")
         $("#modal-body").html("Bạn có chắc chắn muốn cập nhật những thông tin đã thay đổi!")
@@ -26,11 +25,18 @@ $(document).ready(() => {
         let debounce = null
         $("#modal-confirm").off().click((e) => {
             clearTimeout(debounce)
+            const postData = $("#user-info").serialize()
             debounce = setTimeout(() => {
                 $.ajax({
                     type: "post",
                     url: hrefUrl,
-                    data: postData,
+                    data: {
+                        uid: $("#uid").val(),
+                        fullname: $("#fullname").val(),
+                        phonenumber: $("#phonenumber").val(),
+                        address: $("#address").val(),
+                        status: $("#status").val()
+                    },
                     xhrFields: {
                         withCredentials: true
                     },
@@ -42,6 +48,7 @@ $(document).ready(() => {
                         const liveToast = $('#liveToast')
                         canEdit = true
                         $("#edit-save").addClass("hidden-item")
+                        $(".can-edit").prop("disabled", true)
                         liveToast.toast('show')
                     },
                     error: (err) => {
@@ -49,8 +56,6 @@ $(document).ready(() => {
                         $('#myModal').modal('hide')
                         $('#toast-title').html('Không thành công!')
                         $('#toast-body').html(err?.responseJSON?.message)
-                        canEdit = true
-                        $("#edit-save").addClass("hidden-item")
                         $('#liveToast').toast('show')
                     }
                 });

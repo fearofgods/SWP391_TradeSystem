@@ -48,7 +48,7 @@
                                                 <div>
                                                     <button type="button" class="btn btn-warning" id="edit">Sửa
                                                     </button>
-                                                    <a href="" role="button" class="ml-2 btn btn-warning hidden-item" id="edit-save">Cập nhật</a>
+                                                    <a href="<c:url value="/admin/account/detail"/>" role="button" class="ml-2 btn btn-warning hidden-item" id="edit-save">Cập nhật</a>
                                                 </div>
 
                                             </div>
@@ -56,7 +56,7 @@
                                         </div>
 
                                         <div class="card-body">
-                                            <form action="<c:url value="/admin/account/info"/>" method="post" class="d-flex" id="user-info">
+                                            <form action="<c:url value="/admin/account/detail"/>" method="post" class="d-flex" id="user-info">
                                                 <div class="col-md-6">
                                                     <div class="row">
                                                         <table class="table table-borderless">
@@ -71,9 +71,10 @@
                                                                     <th scope="row">Id:</th>
                                                                     <td>
                                                                         <input type="text" class="form-control"
-                                                                               placeholder="Id"
                                                                                value="${requestScope.VAR_USERID}"
-                                                                               aria-label="Username"
+                                                                               name="uid"
+                                                                               id="uid"
+                                                                               aria-label="UserId"
                                                                                disabled
                                                                         >
                                                                     </td>
@@ -104,6 +105,8 @@
                                                                     <td>
                                                                         <input type="text" class="form-control can-edit"
                                                                                value="${requestScope.VAR_FULLNAME}"
+                                                                               name="fullname"
+                                                                               id="fullname"
                                                                                placeholder="Họ và tên"
                                                                                aria-label="Username"
                                                                                disabled
@@ -115,6 +118,8 @@
                                                                     <td>
                                                                         <input type="text" class="form-control can-edit"
                                                                                value="${requestScope.VAR_PHONE}"
+                                                                               name="phonenumber"
+                                                                               id="phonenumber"
                                                                                placeholder="Username"
                                                                                aria-label="Username"
                                                                                disabled
@@ -141,6 +146,8 @@
                                                                         <input type="text" class="form-control can-edit"
                                                                                value="${requestScope.VAR_ADDRESS}"
                                                                                placeholder="Địa chỉ"
+                                                                               name="address"
+                                                                               id="address"
                                                                                aria-label="Username"
                                                                                disabled
                                                                         >
@@ -151,6 +158,8 @@
                                                                     <td>
                                                                         <select class="custom-select can-edit"
                                                                                 aria-label="Example select with button addon"
+                                                                                name="status"
+                                                                                id="status"
                                                                                 disabled>
                                                                             <option value="1"
                                                                                     <c:if test="${requestScope.VAR_STATUS == 1}">selected</c:if>>
@@ -195,6 +204,7 @@
                                                                         <input type="text" class="form-control can-edit"
                                                                                value="${requestScope.VAR_RATE}"
                                                                                placeholder="Uy tín"
+                                                                               name="rate"
                                                                                aria-label="Username"
                                                                                disabled
                                                                         >

@@ -1,11 +1,14 @@
 package controllers;
 
 
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import dataAccess.RoleRepository;
 import dataAccess.UserRepository;
 import models.RoleEntity;
 import models.UserEntity;
 import utils.annotations.Authorization;
+import utils.validation.NumberValidator;
 import utils.validation.StringValidator;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
@@ -14,22 +17,22 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+import java.lang.reflect.Array;
+import java.util.*;
 
 @WebServlet(name = "AdminAccountDetailController", urlPatterns = "/admin/account/detail")
 @Authorization(role = "ADMIN", isPublic = false)
 public class AdminAccountDetailController extends BaseController {
     private UserRepository userRepository;
     private RoleRepository roleRepository;
+    private Gson gson;
 
     @Override
     public void init() throws ServletException {
         super.init();
         this.userRepository = new UserRepository();
         this.roleRepository = new RoleRepository();
+        this.gson = new Gson();
     }
 
     @Override
@@ -89,7 +92,72 @@ public class AdminAccountDetailController extends BaseController {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        super.doPost(req, resp);
+        resp.setContentType("application/json");
+        JsonObject jsonObject = new JsonObject();
+
+        String userIdRequest = req.getParameter("uid");
+        String fullNameRequest = req.getParameter("fullname");
+        String phoneRequest = req.getParameter("phonenumber");
+        String addressRequest = req.getParameter("address");
+        String statusRequest = req.getParameter("status");
+        String rateRequest = req.getParameter("rate");
+        try {
+            if (StringValidator.isNullOrBlank(userIdRequest) || !StringValidator.isUUID(userIdRequest)) {
+                resp.setStatus(400);
+                jsonObject.addProperty("code", 400);
+                jsonObject.addProperty("message", "Id không hợp lệ!");
+                resp.getWriter().write(gson.toJson(jsonObject));
+                return;
+            }
+
+            if (StringValidator.isNullOrBlank(fullNameRequest)) {
+                resp.setStatus(400);
+                jsonObject.addProperty("code", 400);
+                jsonObject.addProperty("message", "Họ và tên không được để trống!");
+                resp.getWriter().write(gson.toJson(jsonObject));
+                return;
+            }
+
+            if (StringValidator.isNullOrBlank(statusRequest) || !isValidStatus(statusRequest)) {
+                resp.setStatus(400);
+                jsonObject.addProperty("code", 400);
+                jsonObject.addProperty("message", "Trạng thái hợp lệ!");
+                resp.getWriter().write(gson.toJson(jsonObject));
+                return;
+            }
+
+
+            UUID userId = UUID.fromString(userIdRequest);
+            short status = Short.parseShort(statusRequest);
+
+            Optional<UserEntity> optionalUserEntity = userRepository
+                    .getUserById(userId);
+
+            if (optionalUserEntity.isEmpty()) {
+                resp.setStatus(400);
+                jsonObject.addProperty("code", 400);
+                jsonObject.addProperty("message", "Không tìm thấy người dùng!");
+                resp.getWriter().write(gson.toJson(jsonObject));
+                return;
+            }
+
+            UserEntity userEntity = optionalUserEntity.get();
+            userEntity.setFullName(fullNameRequest);
+            userEntity.setPhoneNumber(phoneRequest);
+            userEntity.setAddress(addressRequest);
+            userEntity.setStatus(status);
+
+            userRepository.update(userEntity);
+            resp.setStatus(200);
+            jsonObject.addProperty("code", 200);
+            jsonObject.addProperty("message", "Cập nhật thành công!");
+            resp.getWriter().write(gson.toJson(jsonObject));
+        } catch (Exception e) {
+            resp.setStatus(400);
+            jsonObject.addProperty("code", 400);
+            jsonObject.addProperty("message", "Cập nhật không thành công!");
+            resp.getWriter().write(gson.toJson(jsonObject));
+        }
     }
 
     private Optional<UserEntity> isUserOrId(String uid, String uname) {
@@ -104,5 +172,21 @@ public class AdminAccountDetailController extends BaseController {
         }
 
         return Optional.empty();
+    }
+
+    private boolean isValidStatus(String status) {
+        short[] validStatus = new short[]{1, 2, 3};
+        try {
+            short checkStatus = Short.parseShort(status);
+            for (short validStatusElement : validStatus) {
+                if (validStatusElement == checkStatus) {
+                    return true;
+                }
+            }
+
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }
