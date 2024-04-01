@@ -5,12 +5,11 @@ import jakarta.persistence.EntityTransaction;
 import jakarta.persistence.TypedQuery;
 import models.OrderEntity;
 import models.UserRoleEntity;
+import utils.constants.OrderConstant;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.time.ZoneId;
+import java.util.*;
 
 public class OrderRepository {
     private final EntityManager entityManager;
@@ -163,4 +162,24 @@ public class OrderRepository {
             transaction.rollback();
         }
     }
+    public List<OrderEntity> getExpiredOrders() {
+        List<OrderEntity> expiredOrders = null;
+        try {
+            LocalDateTime currentDateTime = LocalDateTime.now();
+
+            LocalDateTime expirationDateTime = currentDateTime.minusDays(3);
+
+            Date expirationDate = Date.from(expirationDateTime.atZone(ZoneId.systemDefault()).toInstant());
+
+            expiredOrders = entityManager
+                    .createQuery("SELECT o FROM order o WHERE o.createAt <= :expirationDate AND o.status = :status", OrderEntity.class)
+                    .setParameter("expirationDate", expirationDateTime)
+                    .setParameter("status", OrderConstant.ORDER_CHECKING)
+                    .getResultList();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return expiredOrders;
+    }
+
 }
