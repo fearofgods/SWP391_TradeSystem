@@ -160,7 +160,7 @@ public class AdminReportDetailController extends BaseController {
                         BigInteger needToRefund = product.getPrice();
                         //Nếu người bán chịu phí
                         if (product.isSeller()) {
-                            needToRefund = needToRefund.add(order.getFee());
+                            needToRefund = needToRefund.subtract(order.getFee());
                         }
 
                         //Tạo giao dịch trả tiền cho người bán
