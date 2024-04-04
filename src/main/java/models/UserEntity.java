@@ -59,6 +59,10 @@ public class UserEntity extends BaseEntity implements Serializable {
 
     @Column(name = "`balance`")
     private BigInteger balance;
+    @Column(name = "`account_number`", nullable = false)
+    private String account_number;
+    @Column(name = "`bank`", nullable = false)
+    private String bank;
 
     @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinTable(name = "user_role",

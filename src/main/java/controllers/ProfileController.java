@@ -50,12 +50,18 @@ public class ProfileController extends BaseController {
 //                String username = req.getParameter("username");
                 String fullname = req.getParameter("fullname");
                 String phone_number = req.getParameter("phone_number");
+                String  account_number = req.getParameter("account_number");
+                String bank = req.getParameter("bank");
 
 //                user.setUsername(username);
                 user.setFullName(fullname);
                 user.setPhoneNumber(phone_number);
+                user.setAccount_number(account_number);
+                user.setBank(bank);
 
-                userRepository.updateUserProfile(userId, user.getUsername(), fullname, phone_number);
+
+                userRepository.updateUserProfile(userId, user.getUsername(), fullname,phone_number,account_number,bank);
+
                 resp.sendRedirect("profile");
             }
         } catch (Exception e) {

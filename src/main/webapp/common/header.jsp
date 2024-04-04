@@ -119,6 +119,16 @@
                                         </span>
                                     </span>
                                 </a>
+                                <a href="<c:url value="/withdraw"/>" class="dropdown-item">
+                                    <span class="d-flex align-items-center">
+                                        <span class="material-symbols-outlined">
+                                            payments
+                                        </span>
+                                        <span>
+                                           Rút tiền
+                                        </span>
+                                    </span>
+                                </a>
 
                                 <a href="<c:url value="/payment/userhistory"/>" class="dropdown-item">
                                     <span class="d-flex align-items-center">

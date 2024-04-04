@@ -37,4 +37,8 @@ public class ExternalTransactionEntity extends BaseEntity implements Serializabl
 
     @Column(name = "`status`", updatable = false, nullable = false)
     private short status;
+    @Column(name = "`account_number`", updatable = false, nullable = false)
+    private BigInteger account_number;
+    @Column(name = "`bank`", updatable = false, nullable = false)
+    private String bank;
 }

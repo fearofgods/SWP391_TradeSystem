@@ -128,17 +128,19 @@ public class UserRepository {
         }
     }
 
-    public void updateUserProfile(UUID userId, String username, String fullname, String phone_number) {
+    public void updateUserProfile(UUID userId, String username, String fullname, String phone_number,String account_number,String bank) {
         EntityTransaction transaction = entityManager.getTransaction();
 
         try {
             transaction.begin();
 
-            entityManager.createQuery("UPDATE user u SET u.username = :username, u.fullName = :fullname, u.phoneNumber = :phone_number WHERE u.id = :id")
+            entityManager.createQuery("UPDATE user u SET u.username = :username, u.fullName = :fullname, u.phoneNumber = :phone_number ,u.account_number=:account_number,u.bank = :bank where      u.id = :id")
                     .setParameter("id", userId)
                     .setParameter("username", username)
                     .setParameter("fullname", fullname)
                     .setParameter("phone_number", phone_number)
+                    .setParameter("account_number",account_number)
+                    .setParameter("bank",bank)
                     .executeUpdate();
             transaction.commit();
         } catch (Exception e) {
